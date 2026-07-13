@@ -1,0 +1,49 @@
+/******************************************************************************
+ *  Description:
+ *  Input:
+    Extraction
+10: 81FF   read R[1]                          
+11: 82FF   read R[2]                        
+12: 8330   R[3] <- M[30]                  Load Exponent Mask 
+13: 8431   R[4] <- M[31]                  Load Mantissa Mask 
+14: 3513   R[5] <- R[1] & R[3]            First Exponent
+15: 3623   R[6] <- R[2] & R[3]            Second Exponent
+16: 3714   R[7] <- R[1] & R[4]            First Mantissa
+17: 3824   R[8] <- R[2] & R[4]            Second Mantissa
+
+Alignment
+18: 2956   R[9] <- R[5] - R[6]            Comparison
+19: D91D   if (R[9] > 0) goto 1D          If Exp1 > Exp2, shift Second Mantissa
+1A: C922   if (R[9] == 0) goto 22         If equal, jump to Addition operation
+
+1B: 677E   R[7] <- R[7] >> R[E]             
+1C: C018   goto 18                          if (R[0] == 0) PC <- 18         
+1D: 688E   R[8] <- R[8] >> R[E]             
+1E: C018   goto 18                          if (R[0] == 0) PC <- 18        
+
+Arithmetic
+20: 155E   R[5] <- R[5] + R[E]                   
+22: 1A78   R[A] <- R[7] + R[8]             Addition
+
+Normalisation
+23: 8C32   R[C] <- M[32]                   Mask 0400 for overflow loaded
+24: 3CC8   R[C] <- R[C] & R[8]             
+25: CC2A   if (R[C] == 0) goto 2A          If no overflow, jump to packing
+
+26: 6AAE   R[A] <- R[A] >> R[E]             
+27: 8C33   R[C] <- M[33]                 
+28: 155C   R[5] <- R[5] + R[C]             Exponent incremented
+29: 3AA4   R[A] <- R[A] & R[4]             Clearance of overflow bit
+
+Packing
+2A: 4B5A   R[B] <- R[5] ^ R[A]             XOR used for packing final bits
+2B: 9BFF   write R[B]                      M[FF] <- R[B]  (printing)
+2C: 0000   halt                                    
+
+Data
+30: 7C00   R[C] <- 0000                    (Exponent Mask)
+31: 03FF   halt                            (Mantissa Mask)
+32: 0400   halt                            (Overflow Detection Mask)
+33: 0400   halt                          
+ *  Output:
+ ******************************************************************************/
